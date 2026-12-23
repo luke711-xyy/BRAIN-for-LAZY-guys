@@ -1,0 +1,19 @@
+# User data and derived runtime; never publish
+vault/
+state/
+runtime/
+.cache/
+config.local.*
+settings.json
+wechat.json
+public-candidates.json
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+.env
+.env.*
+**/__pycache__/
+*.pyc
+node_modules/
+.DS_Store

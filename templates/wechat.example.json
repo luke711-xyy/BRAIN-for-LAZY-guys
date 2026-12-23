@@ -1,0 +1,6 @@
+{
+  "cli_path": "~/.local/share/wechat-cli/wechat-cli",
+  "self_chat_label": "YOUR_SELF_CHAT_DISPLAY_NAME",
+  "self_chat_id": "YOUR_VERIFIED_SELF_CHAT_ID",
+  "owner_confirmed": false
+}
