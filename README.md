@@ -10,7 +10,7 @@ A local-first, agent-operated research and knowledge management workflow — fro
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](references/configuration.md)
 [![QMD](https://img.shields.io/badge/QMD-local%20hybrid%20search-0f766e)](https://github.com/tobi/qmd)
 [![Markdown](https://img.shields.io/badge/Storage-portable%20Markdown-7c3aed)](#architecture)
-[![Unit tests](https://github.com/luke711-xyy/second-brain-skill/actions/workflows/tests.yml/badge.svg)](.github/workflows/tests.yml)
+[![Unit tests](https://github.com/luke711-xyy/BRAIN-for-LAZY-guys/actions/workflows/tests.yml/badge.svg)](.github/workflows/tests.yml)
 
 **[English](README.md) · [简体中文](README.zh-CN.md) · [Agent Skill](SKILL.md) · [Setup](references/configuration.md)**
 
@@ -67,7 +67,7 @@ Hindsight and Graphiti are **design inspirations**, not installed dependencies. 
 **Prerequisites:** Python 3.10+ with SQLite FTS5/trigram support. Node.js 22+ and npm are needed only if you choose local QMD search. macOS/Linux are the intended execution platforms; Windows users may use WSL. Network is needed to install the optional package and download the local model.
 
 ```bash
-git clone https://github.com/luke711-xyy/second-brain-skill.git
+git clone https://github.com/luke711-xyy/BRAIN-for-LAZY-guys.git
 cd second-brain-skill
 
 # Put all personal knowledge outside the cloned repository.
