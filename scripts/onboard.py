@@ -126,10 +126,16 @@ def schedule(payload):
   if e.get("task_id") or e.get("existing_task_id"):raise ValueError("A registered task exists; verify its state before marking unsupported")
  elif st=="disabled":
   if p[k]["enabled"]:raise ValueError("Owner has requested this schedule")
-  if e.get("task_id") or e.get("existing_task_id"):
+  existing=e.get("task_id") or e.get("existing_task_id")
+  if existing:
    if payload.get("verified") is not True:raise ValueError("Verify host task was paused or removed")
-  if set(payload)-{"kind","status","verified"}:raise ValueError("Unexpected receipt fields")
- s["schedules"][k]={x:y for x,y in payload.items() if x!="kind"}
+  if set(payload)-{"kind","status","verified","disposition"}:raise ValueError("Unexpected receipt fields")
+  if "disposition" in payload and (not existing or payload.get("disposition") not in {"paused","removed"}):raise ValueError("A disposition requires a registered task and verified pause or removal")
+ receipt={x:y for x,y in payload.items() if x!="kind"}
+ # Retain a paused (or legacy unspecified) registration for later resume.
+ # Only an explicitly verified removal permits a fresh registration.
+ if st=="disabled" and existing and payload.get("disposition")!="removed":receipt["existing_task_id"]=existing
+ s["schedules"][k]=receipt
  save(WIZARD,s);return status()
 def retrieval(payload):
  s=load()

@@ -67,7 +67,7 @@ Hindsight and Graphiti are **design inspirations**, not installed dependencies. 
 **Prerequisites:** Python 3.10+ with SQLite FTS5/trigram support. Node.js 22+ and npm are needed only if you choose local QMD search. macOS/Linux are the intended execution platforms; Windows users may use WSL. Network is needed to install the optional package and download the local model.
 
 ```bash
-git clone https://github.com/luke711-xyy/BRAIN-for-LAZY-guys.git
+git clone https://github.com/luke711-xyy/BRAIN-for-LAZY-guys.git second-brain-skill
 cd second-brain-skill
 
 # Put all personal knowledge outside the cloned repository.

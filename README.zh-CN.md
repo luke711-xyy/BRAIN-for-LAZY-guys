@@ -50,7 +50,7 @@ Hindsight 和 Graphiti 是**设计参考**，不要求安装两套完整数据�
 需要 Python 3.10+（SQLite FTS5/trigram）；使用 QMD 需 Node.js 22+ 和 npm。macOS/Linux 为预期运行环境；Windows 可使用 WSL。
 
 ```bash
-git clone https://github.com/luke711-xyy/BRAIN-for-LAZY-guys.git
+git clone https://github.com/luke711-xyy/BRAIN-for-LAZY-guys.git second-brain-skill
 cd second-brain-skill
 
 export SECOND_BRAIN_HOME="$HOME/.local/share/my-second-brain"

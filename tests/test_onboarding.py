@@ -47,6 +47,31 @@ class WizardTests(unittest.TestCase):
   self.assertTrue(self.runcli("onboard.py","status")["ready"])
   self.runcli("onboard.py","profile",payload=self.profile())
   self.assertEqual(self.runcli("onboard.py","status")["schedules"]["daily"]["task_id"],"fake-host-id")
+ def test_pause_resume_and_remove_recreate(self):
+  self.setup_brain();self.runcli("onboard.py","profile",payload=self.profile())
+  ids=self.sources();self.runcli("onboard.py","seed",payload={"source_ids":ids})
+  report=self.home/"vault/reports/sample/first.md";report.write_text("# Sample\n"+"\n".join(ids),encoding="utf-8")
+  self.runcli("onboard.py","sample",payload={"path":"reports/sample/first.md","delivered":True})
+  receipt={"kind":"daily","status":"created","task_id":"ABC","next_run":"2026-12-24T19:00:00+08:00","verified":True}
+  self.runcli("onboard.py","schedule",payload=receipt)
+  self.runcli("onboard.py","profile",payload=self.profile(daily=False))
+  self.runcli("onboard.py","schedule",payload={"kind":"daily","status":"disabled","verified":False,"disposition":"removed"},ok=False)
+  s=self.runcli("onboard.py","schedule",payload={"kind":"daily","status":"disabled","verified":True,"disposition":"paused"})
+  self.assertEqual(s["schedules"]["daily"]["existing_task_id"],"ABC")
+  s=self.runcli("onboard.py","profile",payload=self.profile())
+  self.assertEqual(s["schedules"]["daily"]["existing_task_id"],"ABC")
+  self.runcli("onboard.py","schedule",payload={**receipt,"task_id":"duplicate"},ok=False)
+  self.runcli("onboard.py","schedule",payload=receipt)
+  self.runcli("onboard.py","profile",payload=self.profile(daily=False))
+  s=self.runcli("onboard.py","schedule",payload={"kind":"daily","status":"disabled","verified":True,"disposition":"removed"})
+  self.assertNotIn("existing_task_id",s["schedules"]["daily"])
+  self.runcli("onboard.py","profile",payload=self.profile())
+  self.runcli("onboard.py","schedule",payload={**receipt,"task_id":"replacement"})
+ def test_documented_clone_target_matches_skill(self):
+  for filename in ("README.md","README.zh-CN.md"):
+   doc=(ROOT/filename).read_text(encoding="utf-8")
+   self.assertIn("git clone https://github.com/luke711-xyy/BRAIN-for-LAZY-guys.git second-brain-skill\ncd second-brain-skill",doc)
+  self.assertIn("\nname: second-brain-skill\n",(ROOT/"SKILL.md").read_text(encoding="utf-8"))
  def test_pending_not_seed_and_receipt_required(self):
   self.setup_brain();self.runcli("onboard.py","profile",payload=self.profile())
   self.runcli("onboard.py","seed",payload={"source_ids":["missing"]},ok=False)

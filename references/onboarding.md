@@ -115,7 +115,7 @@ python3 scripts/onboard.py schedule <<'JSON'
 JSON
 ```
 
-Use `kind:"weekly"` for the other task. If host tools are unavailable record `{"kind":"daily","status":"unsupported","reason":"No authorized scheduler available"}`, and similarly for weekly if needed. Disabled schedule is `{"kind":"daily","status":"disabled"}` only where the profile opts out; if an existing task had been registered, record verified true after host pause/removal.
+Use `kind:"weekly"` for the other task. If host tools are unavailable record `{"kind":"daily","status":"unsupported","reason":"No authorized scheduler available"}`, and similarly for weekly if needed. Disabled schedule is `{"kind":"daily","status":"disabled"}` only where the profile opts out; if an existing task had been registered, verify its inactive state and record `"verified":true,"disposition":"paused"` after pausing, or `"verified":true,"disposition":"removed"` only after verified removal. A paused task keeps its ID for resume/update; only confirmed removal clears it. Older verified disabled receipts with unspecified disposition conservatively retain the ID if available.
 
 Receipts are owner-private **recorded external state**, not a scheduler implementation or a promise a future run will execute. Re-read the actual host state before claiming it is active, especially after restoring a checkpoint or changing timing. Do not guess task IDs, invent next-run times, or register loops that duplicate daily/weekly tasks.
 
