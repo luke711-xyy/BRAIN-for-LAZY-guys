@@ -205,3 +205,15 @@ This project was inspired by:
 This is an independent integration, not an official OpenAI, Tencent, QMD, Hindsight or Graphiti product.
 
 [MIT License](LICENSE)
+
+## Guided first run: prove the system works
+
+On the first actual invocation the agent asks the owner about 2–5 interests, language, sources, durable storage and preferred report timing. It researches 3–5 relevant primary sources, seeds the knowledge vault, tests real retrieval and privately delivers a sample evening report. The host scheduler must actually create and read back task IDs and upcoming runs before daily/weekly scheduling is reported as active. Unsupported hosts remain manual; cloning the repository executes nothing.
+
+- [Onboarding and scheduling checklist](references/onboarding.md): run `python3 scripts/onboard.py status` and `doctor` to inspect readiness.
+- [Configuration troubleshooting](references/troubleshooting.md): stop if an existing registered vault is missing; never silently initialize an empty replacement.
+- [Independent backup and recovery](references/backup-recovery.md): SHA256-verified private snapshots restored to a new directory; credentials and derived indexes excluded. Reverify existing scheduler receipts after restoration.
+
+## Turn meaningful discussions into knowledge
+
+Capture valuable questions, verified facts, interpretations, hypotheses and open questions as separate structured entries. Drafts stay out of ordinary retrieval; only actual owner agreement confirms the current version. Revisions and withdrawals preserve history, while confirmed discussions remain distinct from empirical evidence. See [discussion memory](references/discussion.md).

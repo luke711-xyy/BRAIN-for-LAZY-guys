@@ -31,7 +31,7 @@ def sync_projection(vault,docs):
  CORPUS.mkdir(parents=True,exist_ok=True)
  known=set()
  for rel,d in docs.items():
-  if d['kind']=='operational':continue
+  if d['kind']=='operational' or d['status'] in {'discussion_draft','discussion_withdrawn','review_required'}:continue
   p=CORPUS/rel
   src=vault/rel
   if src.is_symlink() or p.is_symlink():raise ValueError("Symlink rejected")
@@ -51,7 +51,7 @@ def merge_ranked(query,lex,vec,docs,k,include_pending=False,history=False,includ
  q=query.strip().casefold()
  for p in set(lr)|set(vr):
   d=docs.get(p)
-  if not d or (d['kind']=='operational' and not include_operational) or (d['status'] in {'pending','review_required'} and not include_pending):continue
+  if not d or d['status'] in {'discussion_draft','discussion_withdrawn'} or (d['kind']=='operational' and not include_operational) or (d['status'] in {'pending','review_required'} and not include_pending):continue
   l=lr.get(p);v=vr.get(p)
   score=(1/(25+l) if l else 0)+(1.6/(25+v) if v else 0)
   # Strong exact paper-name or URL match survives archive age.
