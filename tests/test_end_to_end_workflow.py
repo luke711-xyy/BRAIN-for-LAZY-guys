@@ -66,7 +66,7 @@ class WorkflowTests(unittest.TestCase):
     def test_projection_revision_and_completion_only_fixture(self):
         with tempfile.TemporaryDirectory() as d:
             env={**os.environ,"SECOND_BRAIN_REMINDER_HOME":d}
-            v={"revision":2,"tasks":[{"id":"test","title":"Fixture","due":NOW,"status":"todo"}]}
+            v={"revision":2,"tasks":[{"id":"test","title":"Fixture","due":NOW,"status":"todo","note":""}]}
             for script in ("project_agenda.py","project_calendar.py"):
                 def run(x):return subprocess.run([sys.executable,str(ROOT/"adapters/macos"/script)],env=env,input=json.dumps(x),capture_output=True,text=True)
                 self.assertEqual(run(v).returncode,0)

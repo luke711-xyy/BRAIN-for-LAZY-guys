@@ -16,7 +16,9 @@ for t in d['tasks']:
         try:parsed=datetime.datetime.fromisoformat(due)
         except ValueError: raise SystemExit('invalid due')
         if parsed.tzinfo is None:raise SystemExit('timezone required')
-    tasks.append({'title':title,'due':due,'status':'todo'})
+    note=t.get('note')
+    if not isinstance(note,str) or len(note)>4000:raise SystemExit('invalid or missing note')
+    tasks.append({'title':title,'due':due,'status':'todo','note':note})
 out={'revision':d['revision'],'tasks':tasks}
 old=json.loads(p.read_text()) if p.exists() else {'revision':-1}
 if old['revision']>out['revision']:raise SystemExit('stale projection')

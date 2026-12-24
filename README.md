@@ -141,7 +141,7 @@ Turn the private research vault into a connected **knowledge + reminders + every
 |---|---|
 | Own WeChat self-chat | Scoped read-only hourly intake, public link/cards, actual local media, normal external-confirmation URL resolution |
 | Official ClawBot | Owner-bound long-poll, private durable queue, signed HTTPS wake to the agent; scheduled reconciliation on failure |
-| Reminders | Single revisioned ledger, idempotent receipts, due-time jobs + digests, one-way Calendar/Atoll projections |
+| Reminders | Single revisioned ledger, idempotent receipts, due-time jobs + digests, one-way Calendar/Atoll projections with task notes |
 | Work context | Daily per-device hash deltas; offline coverage disclosed; concise current progress page |
 | Reports | Research-first knowledge responses; daily + weekly; optional dual private-channel delivery |
 

@@ -97,10 +97,22 @@ def digest(ledger,now,timezone,*,daily=False,independent_enabled=()):
         if (daily and due.date()<=t.date()) or t<=due<=end or (due<t and due.date()==t.date()):items.append(task)
     priority={"高":0,"high":0,"普通":1,"normal":1,"低":2,"low":2}
     return sorted(items,key=lambda x:(parse_due(x.get("due")) or datetime.max.replace(tzinfo=t.tzinfo),priority.get(x.get("priority"),1),x["id"]))
+def projection(ledger):
+    """Only display fields from verified owner tasks; never raw message text."""
+    if ledger.get("version")!=1 or type(ledger.get("revision")) is not int or not isinstance(ledger.get("tasks"),list):
+        raise ValueError("Invalid ledger")
+    items=[]
+    for t in ledger["tasks"]:
+        if t.get("status")!="todo":continue
+        note=t.get("note")
+        if note is None:note=""
+        if not isinstance(note,str) or len(note)>4000:raise ValueError("Invalid explicit task note")
+        items.append({"id":t["id"],"title":t["title"],"due":t.get("due"),"status":"todo","note":note})
+    return {"revision":ledger["revision"],"tasks":items}
 def main():
-    p=argparse.ArgumentParser();p.add_argument("action",choices=["apply","digest"]);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("action",choices=["apply","digest","project"]);a=p.parse_args()
     x=json.load(__import__("sys").stdin)
-    try:r=apply(x["ledger"],x["command"]) if a.action=="apply" else digest(x["ledger"],x["now"],x["timezone"],daily=x.get("daily",False),independent_enabled=x.get("independent_enabled",[]))
+    try:r=apply(x["ledger"],x["command"]) if a.action=="apply" else projection(x["ledger"]) if a.action=="project" else digest(x["ledger"],x["now"],x["timezone"],daily=x.get("daily",False),independent_enabled=x.get("independent_enabled",[]))
     except (ValueError,KeyError,TypeError,AssertionError,IndexError) as e:p.error("Invalid command or revision; no external action performed")
     print(json.dumps(r,ensure_ascii=False))
 if __name__=="__main__":main()

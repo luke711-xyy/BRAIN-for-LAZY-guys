@@ -9,7 +9,7 @@ let statusFile=base.appendingPathComponent("calendar-status.json")
 func writeJSON<T: Encodable>(_ v:T,_ path:URL)throws {
     let d=try JSONEncoder().encode(v);try d.write(to:path,options:.atomic);try FileManager.default.setAttributes([.posixPermissions:0o600],ofItemAtPath:path.path)
 }
-struct Task: Codable { let id:String;let title:String;let due:String?;let status:String }
+struct Task: Codable { let id:String;let title:String;let due:String?;let status:String;let note:String }
 struct Projection: Codable { let revision:Int;let tasks:[Task] }
 struct Binding: Codable { let calendarID:String; var events:[String:String]; var revision:Int }
 struct Status: Codable { let status:String; let detail:String; let revision:Int?;let count:Int? }
@@ -22,11 +22,15 @@ let formatter=ISO8601DateFormatter()
 let formatterFractional:ISO8601DateFormatter={let f=ISO8601DateFormatter();f.formatOptions=[.withInternetDateTime,.withFractionalSeconds];return f}()
 func parseDate(_ s:String)->Date?{formatter.date(from:s) ?? formatterFractional.date(from:s)}
 func marker(_ id:String)->URL? {guard id.range(of:"^[A-Za-z0-9._:-]{1,120}$",options:.regularExpression) != nil else{return nil};return URL(string:"second-brain-reminder://task/"+id)}
+func eventNotes(_ task:Task)->String {
+    let base="Dot 日程（时间标记，提醒由助手发送）"
+    return task.note.isEmpty ? base : task.note+"\n\n"+base
+}
 func run()throws{
     let d=try load(Projection.self,projection)
     let filtered=d.tasks.filter{$0.status=="todo" && $0.due != nil}
     var desired=[String:(Task,Date,URL)]()
-    for t in filtered {guard let ds=t.due,let date=parseDate(ds),let u=marker(t.id),!t.title.isEmpty,t.title.count<=1000,desired[t.id]==nil else{throw SyncError.invalidProjection};desired[t.id]=(t,date,u)}
+    for t in filtered {guard let ds=t.due,let date=parseDate(ds),let u=marker(t.id),!t.title.isEmpty,t.title.count<=1000,t.note.count<=4000,desired[t.id]==nil else{throw SyncError.invalidProjection};desired[t.id]=(t,date,u)}
     var binding:Binding
     let cal:EKCalendar
     if FileManager.default.fileExists(atPath:config.path){
@@ -56,8 +60,8 @@ func run()throws{
         }
         let e=event ?? EKEvent(eventStore:store)
         let end=date.addingTimeInterval(60)
-        if event==nil || e.title != task.title || e.startDate != date || e.endDate != end || e.hasAlarms || e.url != url {
-            e.calendar=cal;e.title=task.title;e.startDate=date;e.endDate=end;e.isAllDay=false;e.url=url;e.alarms=[];e.notes="Dot 日程（时间标记，提醒由助手发送）"
+        if event==nil || e.title != task.title || e.startDate != date || e.endDate != end || e.hasAlarms || e.url != url || e.notes != eventNotes(task) {
+            e.calendar=cal;e.title=task.title;e.startDate=date;e.endDate=end;e.isAllDay=false;e.url=url;e.alarms=[];e.notes=eventNotes(task)
             try store.save(e,span:.thisEvent,commit:true)
         }
         guard let eid=e.eventIdentifier else{throw SyncError.bindingMismatch}
@@ -72,8 +76,8 @@ func run()throws{
     binding.events=mapping;binding.revision=d.revision;try writeJSON(binding,config)
     // Read back the exact managed events, not other calendar data.
     var found=0
-    for (id,row) in desired {guard let eid=mapping[id],let e=store.event(withIdentifier:eid),e.calendar.calendarIdentifier==cal.calendarIdentifier,e.url==row.2,e.title==row.0.title,e.startDate==row.1 else{throw SyncError.bindingMismatch};found+=1}
-    report("synced","iCloud calendar verified",d.revision,found)
+    for (id,row) in desired {guard let eid=mapping[id],let e=store.event(withIdentifier:eid),e.calendar.calendarIdentifier==cal.calendarIdentifier,e.url==row.2,e.title==row.0.title,e.startDate==row.1,e.notes==eventNotes(row.0) else{throw SyncError.bindingMismatch};found+=1}
+    report("synced","iCloud calendar and task notes verified",d.revision,found)
 }
 let auth=EKEventStore.authorizationStatus(for:.event)
 if auth == .fullAccess || auth == .authorized {

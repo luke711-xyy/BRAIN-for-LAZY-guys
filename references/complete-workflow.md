@@ -40,7 +40,7 @@ flowchart LR
    ```
    Periodic receipts also require timezone-aware `next_run`. Use status `blocked`, `unsupported` or `disabled` plus reason rather than pretending success. Use `runtime_receipts.py status` to resume existing registrations instead of recreating. Keep task IDs private.
 6. Opt into device work context separately. The agent discovers all owner-authorized connected devices on each daily run (not a fixed two-computer list). Read only relevant existing generated work-memory summaries (e.g. actual `CODEX_HOME` summaries and authorized ChatGPT project/global context), not screenshots, keystrokes, raw chat exports or account credentials. Hash + mtime dedup identical summaries across versions/devices; compare actual milestone date, don't overwrite a newer verified fact with a late old summary. Offline means incomplete coverage, not a lack of changes. Maintain one concise **Recent work focus and progress** Markdown note, with topic → current milestone → next step or unverified point. `scripts/work_focus.py plan` accepts only opaque identity/hash/time/online descriptors; `commit` advances cursors only after a private checkpoint receipt. The weekly report uses this page and its dated changes, rather than rescanning everything. Do not send private project content outside the approved conversation or modify the source memory.
-7. Preserve the specified template and readbacks; run fixture regression tests and a real limited smoke test after changes. Do not delete old data automatically; if explicitly replacing a former reminder stack, stop only the obsolete verified service and retain a rollback path. Recheck known device uptime, last successful wake, pending queue, calendar revision, source counts, actual retrieval mode, and dated report receipts.
+7. Preserve the specified template and readbacks; run fixture regression tests and a real limited smoke test after changes. Do not delete old data automatically; if explicitly replacing a former reminder stack, stop only the obsolete verified service and retain a rollback path. Recheck known device uptime, last successful wake, pending queue, calendar revision and task-note readback, source counts, actual retrieval mode, and dated report receipts.
 
 ## Daily and weekly delivery
 
@@ -56,7 +56,7 @@ If selected, deliver the complete report privately in assistant chat and send us
 | Durable input | repeated identical delivery, interrupted write, cursor stall, quota fail | pending records survive; no cursor loss |
 | Instant event | signed HTTPS -> neutral mail -> event -> actual owner message and private reply | fallback reconciles same inbox; mail does not authorize instructions |
 | Reminder operations | expected revision + receipt, duplicate event plus fallback, completed/repeated task | compare latest ledger; no duplicate mutation; scheduler readback |
-| Calendars | same revision retry, stale revision, exact bound calendar | no duplicate events; no unrelated calendars or alarms |
+| Calendars | same revision retry, stale revision, note-only update, exact bound calendar and notes | no duplicate events or silent note loss; no unrelated calendars or alarms |
 | Retrieval | known-answer queries, old/archived sources, honest fallback | no empty replacement vault; rebuild derived index |
 | Checkpoint | known version/hash restoration, optimistic replacement, conflict | preserve unsaved increment; no blind overwrite |
 | Reports | scheduled task readback and sample with actual citations | pending/unavailable acknowledged, private fallback |
