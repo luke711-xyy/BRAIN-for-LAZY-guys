@@ -19,3 +19,5 @@ When the week's evidence is sparse, be concise and explicit; do not fabricate tr
 Review relevant discussion drafts and confirmed insights; distinguish actual owner confirmation from hypotheses, and do not infer consensus from silence. Link to the original evidence.
 
 If independent versioned private storage is configured, read/verify the latest checkpoint when local continuity is uncertain, restore only into an isolated new directory, and reconcile any unsaved local increment. Use the expected current version for checkpoint replacement; verify remote receipt, preserve conflicts, and never publish private backups. Track the working browser environment and actual publisher failure for inaccessible articles.
+
+Read the recent work focus/progress page and dated daily changes rather than re-collecting device history or scanning self-chat. When dual-channel delivery was authorized, send the complete assistant report plus meaningful bot sections while preserving actual evidence and reply-window limits.

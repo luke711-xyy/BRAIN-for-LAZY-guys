@@ -17,3 +17,21 @@ public-candidates.json
 *.pyc
 node_modules/
 .DS_Store
+# Transport / integration runtime files (defence in depth)
+credentials.json
+pairing.json
+wake-config.json
+official-wake-state.json
+listener-health.json
+clawbot-qr.png
+bridge.lock
+receiver.lock
+brain-inbox/
+calendar-binding.json
+calendar-agenda.json
+calendar-status.json
+agenda.json
+wechat-cursor.json
+wechat-delivery.json
+inbox-state.json
+*.plist.local

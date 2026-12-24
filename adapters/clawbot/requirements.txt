@@ -1,0 +1,4 @@
+requests>=2.32,<3
+qrcode[pil]>=7.4,<9
+cryptography>=42
+Pillow>=10

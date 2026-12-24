@@ -1,6 +1,6 @@
 # Optional WeChat self-chat source
 
-**Opt-in, owner-operated, Mac path tested in the original private deployment.** This project is not affiliated with Tencent and does not implement WeChat database decryption, account-key extraction, automated login, message sending, security bypass, or privilege escalation.
+**Opt-in, owner-operated, Mac path tested in the original private deployment.** This self-chat adapter is not affiliated with Tencent and does not implement WeChat database decryption, account-key extraction, automated login, message sending, security bypass, or privilege escalation. The separate optional [official ClawBot bridge](clawbot.md) uses the owner-authorized official interface.
 
 The optional reader is the independently maintained [wx-cli / wechat-cli](https://github.com/r266-tech/wx-cli). Its setup is different from an ordinary API connection: according to its [security documentation](https://github.com/r266-tech/wx-cli/blob/main/SECURITY.md), initialization can require broad account database access, administrator authorization and storing an admin credential for unattended refresh. The owner must independently decide whether this is acceptable, read the current official setup/security documentation, and complete any authorization themselves. Never ask the user to send a password, key file or raw database. Do not disable SIP or widen system permissions to make this skill work. Use the manual input route if the owner declines or access is blocked.
 
@@ -18,3 +18,7 @@ The current sanitizer accepts known public WeChat article paths, Xiaohongshu sha
 ### Manual input alternative (all platforms)
 
 Put public URLs and titles into the example JSON shape. The source can be a browser share, an email to the owner-authorized assistant, or a manually selected local file. No wx-cli required.
+
+## Local pending queue and reminders
+
+If the owner has enabled an independent half-hour collection schedule, use `scripts/collect_wechat.py` only in that window (or on explicit manual request), and `scripts/wechat_delivery.py list` to inspect private pending candidates. `resolve WRAPPER_ID VERIFIED_PUBLIC_URL` replaces the ordinary official WeChat confirmation-page wrapper with its actually observed public target; opaque tokens never transfer. The `image ID` option checks only already available local files for the precise owner image. Retain blocked candidates and do not bypass permission. `report delivered|filtered|uncertain|blocked_notified ID...` stores actual disposition. Keep the local queue private. Explicit task commands use the separately scoped `scripts/self_chat_reminders.py init` (sets current baseline, imports no history), then `poll` and `ack ID...` after persistent ledger and reply; no extra self-chat polling.

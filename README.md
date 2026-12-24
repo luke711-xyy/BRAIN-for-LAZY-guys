@@ -129,9 +129,25 @@ python3 scripts/memory_layer.py maintain --active Research --apply
 
 Already collect articles by sharing them to your own WeChat chat? The optional adapter supports a **single, owner-confirmed private self-chat** through an independently authorized [wx-cli](https://github.com/r266-tech/wx-cli) installation in strict read-only mode. This feature is deliberately opt-in.
 
-**Read [the WeChat setup and security requirements](references/wechat.md) first.** This project does not perform database-key extraction, login, privilege escalation, permission changes, or send messages. Initial authorization is solely the owner's choice. The adapter stops on mismatched identities, missing configuration, incomplete data, or stale cursors.
+**Read [the WeChat setup and security requirements](references/wechat.md) first.** The self-chat adapter does not perform database-key extraction, login, privilege escalation, permission changes, or send messages. The separate official ClawBot integration is opt-in. Initial authorization is solely the owner's choice. The adapter stops on mismatched identities, missing configuration, incomplete data, or stale cursors.
 
 Only sanitized public link cards are transferred to the vault. Raw messages, account IDs, cursor state, passwords, encryption keys, and media cache files stay private and are not part of the supported transfer. If you don't want to use a third-party WeChat tool, manual link capture works with the same research workflow.
+
+## 🌉 Optional complete personal-assistant workflow
+
+Turn the private research vault into a connected **knowledge + reminders + everyday chat** system, without assuming any specific host, account or device name. All optional channels must be configured and verified by the owner.
+
+| Integration | Verified workflow |
+|---|---|
+| Own WeChat self-chat | Scoped read-only hourly intake, public link/cards, actual local media, normal external-confirmation URL resolution |
+| Official ClawBot | Owner-bound long-poll, private durable queue, signed HTTPS wake to the agent; scheduled reconciliation on failure |
+| Reminders | Single revisioned ledger, idempotent receipts, due-time jobs + digests, one-way Calendar/Atoll projections |
+| Work context | Daily per-device hash deltas; offline coverage disclosed; concise current progress page |
+| Reports | Research-first knowledge responses; daily + weekly; optional dual private-channel delivery |
+
+**Start with [the complete setup and acceptance checklist](references/complete-workflow.md).** [ClawBot bridge](references/clawbot.md) · [Reminder ledger & Apple Calendar/Atoll](references/reminders.md) · [Verification templates](templates/clawbot-event-task.md).
+
+The local receiver, HMAC Apps Script template, ledger helpers, Calendar projections and regression fixtures are included. Installation remains optional: the agent verifies real account binding, event and scheduler receipts before declaring a feature active. Never publish account data, tokens, private notes or state. Event-driven does not mean a guaranteed response time; a sleeping Mac, provider quota or agent startup can delay delivery.
 
 ## The memory model
 
