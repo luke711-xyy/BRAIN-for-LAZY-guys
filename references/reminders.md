@@ -1,6 +1,6 @@
 # Optional private reminder ledger and calendar
 
-A host-agent owns the structured task ledger, not the WeChat client or calendar. The platform may use a verified durable task store, e.g. its automation's JSON ledger, with monotonically increasing revision and receipts. Suggested schedule: midnight daily overview, every two hours next six hours, plus separately requested due-time notices. Confirm timezone and cadence; do not generate extra reminders unless explicitly desired. Do not migrate old ambiguous tasks from a disconnected provider without reading verified records and owner approval.
+A host-agent owns the structured task ledger, not the WeChat client or calendar. The platform may use a verified durable task store, e.g. its automation's JSON ledger, with monotonically increasing revision and receipts. Suggested schedule: midnight daily overview, every two hours all overdue tasks and the next six hours, plus separately requested due-time notices. Confirm timezone, cadence (including any overnight window), and whether to send an explicit clear-status message when no tasks qualify; do not generate extra reminders unless explicitly desired. Do not migrate old ambiguous tasks from a disconnected provider without reading verified records and owner approval.
 
 Use `scripts/reminder_ledger.py apply` with stdin `{"ledger": ..., "command": ...}`; this **pure planning helper** changes only returned JSON. Agent parses explicit user command to structured add, modify, complete, reopen, cancel. Supply stable source ID unique to the owner message, expected ledger revision, exact selected task ID, time-zone-aware timestamp, owner-confirmed category, priority and due (null if explicitly undated). No raw note is executed. For ambiguous dates, categories or matches ask. Example (fictional fixture):
 
@@ -11,6 +11,22 @@ Use `scripts/reminder_ledger.py apply` with stdin `{"ledger": ..., "command": ..
 Host procedure: read latest ledger before write; apply revision/receipt check, preserve all unrelated records, persist with compare-and-swap when offered, read back revision + receipt. Handle schedule_actions using real host scheduler (stable task IDs, no duplicate jobs; verify due and enabled ID; pause obsolete jobs on changes). Persist and verify actual registration IDs and only then acknowledge command if appropriate. Read the current ledger when a due job runs: send only if still todo and due unchanged. The digest helper returns only applicable incomplete records, omitting a simultaneous independently scheduled due if its job is positively verified enabled. User-facing output grouped by topic, project, priority and time; show overdue and no-due as requested. Repeat completion creates a new occurrence, not a duplicate. Never claim transactional guarantees from an API without compare-and-swap; serialize conflicting changes, reread, preserve conflict for reconciliation.
 
 Stable message/digest keys, a shared local pending queue and receipts prevent normal duplicate event/fallback delivery. A crash between external send and receipt may be uncertain: do not blindly re-send. Fallback to private assistant chat on window closure, offline device or other failure according to owner preference. Never drop a reminder solely because WeChat transport failed.
+
+## Two-hour reminder delivery contract
+
+Never let a change of calendar date hide an unfinished overdue task. At every configured digest slot, query the latest verified ledger. Include **all overdue todo tasks**, not only those due today, and tasks due in the next six hours (both boundaries included; it may cross midnight). At the daily overview also include all of today's later tasks and explicitly undated tasks. Sort by time and priority; preserve explicit notes. No completed or cancelled entries. Do not automatically complete or reschedule an overdue task.
+
+For an owner who wants a reminder at every slot regardless of whether anything is due, select `always_send: true`. This is an owner choice, not a default notification permission. Use `digest-plan` for a pure host delivery decision; the existing `digest` command still returns an array of applicable tasks.
+
+```sh
+python3 scripts/reminder_ledger.py digest-plan <<'JSON'
+{"ledger":{"version":1,"revision":1,"tasks":[],"receipts":[]},"now":"2027-01-02T22:00:00+08:00","timezone":"Asia/Singapore","daily":false,"independent_enabled":[],"always_send":true}
+JSON
+```
+
+The result is `{"send":true,"items":[],"reason":"no_overdue_or_upcoming"}`. Send a short, meaningful clear-status message (e.g. “No overdue tasks or due items in the next six hours”), not a blank notification. When the reason is `independent_due`, tell the owner a separate due-time reminder covers that slot rather than claiming no tasks. If `always_send` is false, remain quiet on an empty digest. For non-empty results, group the returned items by topic/project, put overdue first, and show original due times and notes. The host alone renders and delivers; this helper neither schedules nor sends messages.
+
+Use one deterministic key per scheduled slot (e.g. `digest-YYYYMMDD-HH`) and the actual due-time job registration for simultaneous dedup. An enabled independent job ID must be verified; missing or stale IDs do not suppress an item. If the provider's messaging window or quota closes, the machine is offline, or send is rejected/uncertain, use the owner's verified private assistant chat once. A two-hour, all-day schedule has twelve slots and may exceed a messaging provider's daily quota; never attempt to evade the quota. Keep the owner's choice, previous job ID(s), next run and delivery verification; edit the existing digest registration, not another competing scheduler. Do not use digest execution to read unrelated self-chat or change the task ledger.
 
 ## Optional Mac projection
 

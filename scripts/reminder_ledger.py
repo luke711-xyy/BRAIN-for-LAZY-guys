@@ -93,10 +93,19 @@ def digest(ledger,now,timezone,*,daily=False,independent_enabled=()):
             if daily:items.append(task)
             continue
         due=due.astimezone(t.tzinfo)
-        if due==t and task.get("due_automation_id") in independent_enabled:continue
-        if (daily and due.date()<=t.date()) or t<=due<=end or (due<t and due.date()==t.date()):items.append(task)
+        if due==t and task.get("due_automation_id") and task["due_automation_id"] in independent_enabled:continue
+        if due<=end or (daily and due.date()==t.date()):items.append(task)
     priority={"高":0,"high":0,"普通":1,"normal":1,"低":2,"low":2}
     return sorted(items,key=lambda x:(parse_due(x.get("due")) or datetime.max.replace(tzinfo=t.tzinfo),priority.get(x.get("priority"),1),x["id"]))
+def digest_plan(ledger,now,timezone,*,daily=False,independent_enabled=(),always_send=False):
+    """Host delivery plan, not a sender. A configured heartbeat is never an empty notification."""
+    if type(always_send) is not bool:raise ValueError("Confirm the empty-digest policy")
+    items=digest(ledger,now,timezone,daily=daily,independent_enabled=independent_enabled)
+    if items:return {"send":True,"items":items,"reason":"tasks"}
+    # Distinguish an empty summary due to a simultaneous independent reminder
+    # from a genuinely empty window; no task is lost or completed here.
+    suppressed=bool(digest(ledger,now,timezone,daily=daily))
+    return {"send":always_send,"items":[],"reason":"independent_due" if suppressed else "no_overdue_or_upcoming"}
 def projection(ledger):
     """Only display fields from verified owner tasks; never raw message text."""
     if ledger.get("version")!=1 or type(ledger.get("revision")) is not int or not isinstance(ledger.get("tasks"),list):
@@ -110,9 +119,15 @@ def projection(ledger):
         items.append({"id":t["id"],"title":t["title"],"due":t.get("due"),"status":"todo","note":note})
     return {"revision":ledger["revision"],"tasks":items}
 def main():
-    p=argparse.ArgumentParser();p.add_argument("action",choices=["apply","digest","project"]);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("action",choices=["apply","digest","digest-plan","project"]);a=p.parse_args()
     x=json.load(__import__("sys").stdin)
-    try:r=apply(x["ledger"],x["command"]) if a.action=="apply" else projection(x["ledger"]) if a.action=="project" else digest(x["ledger"],x["now"],x["timezone"],daily=x.get("daily",False),independent_enabled=x.get("independent_enabled",[]))
+    try:
+        if a.action=="apply":r=apply(x["ledger"],x["command"])
+        elif a.action=="project":r=projection(x["ledger"])
+        else:
+            options={"daily":x.get("daily",False),"independent_enabled":x.get("independent_enabled",[])}
+            if a.action=="digest-plan":r=digest_plan(x["ledger"],x["now"],x["timezone"],always_send=x.get("always_send",False),**options)
+            else:r=digest(x["ledger"],x["now"],x["timezone"],**options)
     except (ValueError,KeyError,TypeError,AssertionError,IndexError) as e:p.error("Invalid command or revision; no external action performed")
     print(json.dumps(r,ensure_ascii=False))
 if __name__=="__main__":main()

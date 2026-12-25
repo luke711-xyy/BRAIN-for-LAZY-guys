@@ -111,7 +111,7 @@ python3 scripts/hybrid_search.py search "how does tactile feedback improve grasp
 python3 scripts/hybrid_search.py search "What did we know about this in 2025?" --history --as-of 2025-12-31
 ```
 
-Results report retrieval mode, source links, evidence status and lifecycle tier; relevant stored temporal claims and topic neighbors are separate from direct search matches. The agent reads applicable evidence where it matters.
+Results report retrieval mode, source links, evidence status and lifecycle tier; relevant stored temporal claims and topic neighbors are separate from direct search matches. For a question about **current** state, search alone is not authoritative: verify the matching scoped claim in the temporal ledger even if its source missed top-k. See [time-aware retrieval validation](references/evidence-lifecycle.md#updated-facts-retrieval-is-not-decision-correctness).
 
 ### Review memory
 
@@ -141,7 +141,7 @@ Turn the private research vault into a connected **knowledge + reminders + every
 |---|---|
 | Own WeChat self-chat | Scoped read-only hourly intake, public link/cards, actual local media, normal external-confirmation URL resolution |
 | Official ClawBot | Owner-bound long-poll, private durable queue, signed HTTPS wake to the agent; scheduled reconciliation on failure |
-| Reminders | Single revisioned ledger, idempotent receipts, due-time jobs + digests, one-way Calendar/Atoll projections with task notes |
+| Reminders | Single revisioned ledger, idempotent receipts, due-time jobs + digests including all overdue tasks, optional clear-status heartbeat, Calendar/Atoll notes |
 | Work context | Daily per-device hash deltas; offline coverage disclosed; concise current progress page |
 | Reports | Research-first knowledge responses; daily + weekly; optional dual private-channel delivery |
 

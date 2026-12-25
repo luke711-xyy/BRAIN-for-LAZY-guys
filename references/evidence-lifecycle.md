@@ -67,3 +67,24 @@ Default heuristic: after 30 days since addition/last meaningful use and outside 
 Use local vector + keyword retrieval and source-aware ranking, not an indiscriminate long-context dump. Inspect `mode` for QMD versus FTS fallback, source status and provenance for every conclusion. Related topic matches are leads, not evidence. Evaluate your own known-answer queries (exact paper name, paraphrase, cross-language, historical and cold sources); compare Hit@5, MRR, citation correctness and latency. Use QMD's documented `qmd bench` on an isolated synthetic/consented test corpus as appropriate, not unrelated private data. Never claim accuracy on untested data.
 
 The lightweight design is inspired by Hindsight retain/recall/reflect, Graphiti temporal context graphs and OpenClaw Markdown memory consolidation; it does not install or depend on their services.
+
+## Updated facts: retrieval is not decision correctness
+
+[MERIT v2](https://arxiv.org/html/2609.05441v2) measures tool outcomes: 73% of failed hard-tier retrieval probes acted on the superseded value despite having the current value in context; in 540 paired probes, changing the order of identical chunks from similarity order to chronological order increased task success from 59% to 88% (Table 12). These are external controlled benchmark results, not QMD or this vault's performance.
+
+For questions about revised plans, versions or operational facts, use a separate scoped-resolution step. The current hybrid implementation adds `related_claims` only for source IDs in its top-k results or their derived sources: a high-ranked old excerpt can therefore coexist with a valid claim missing from the response. Empty related claims do not imply there is no known current fact.
+
+- Retrieve source candidates; resolve the actual subject, predicate, and scope. Independently query `memory_layer.py as-of` for the desired valid date; use `--known-at` for transaction-time cutoff. Fetch the matching verified source even if it missed top-k.
+- Present current verified fact separately from historical facts and unresolved conflicts. Different scopes never overwrite each other. A late-imported old device snapshot is not a newer decision. A conflict with no supported supersession is not resolved by upload time.
+- Refer to the verified task ledger for schedule actions and the reviewed current-work note for recent work progress; do not infer a tool argument solely from a ranked historical note. This policy does not grant permission to execute actions.
+
+### Reproduce a synthetic validation
+
+Use disposable vault and database, never a live owner's data. Create sources A (old Alpha, exact query match), B (current Beta, same subject/predicate/scope, explicitly supersedes A), C (another scope with same short name), and a later-imported copy of A. Make the new source's title less lexically similar. Compare the hybrid top-1 and top-5 results, and the separate ledger as-of result.
+
+1. Current query: B must be selected even if A ranks first or B misses the prompt.
+2. Historical date before B's effective date: A is valid.
+3. Known-at cutoff before B was recorded: A is the then-known value, even when B became effective earlier.
+4. Add an incompatible claim in the same scope without verified supersession: return a conflict, not the newest file.
+
+Measure source recall, scoped resolution and final mock action separately. Reverse excerpt order to isolate selection sensitivity. The diagnostic fixture demonstrates the retrieval coverage limitation; it does not establish measured QMD accuracy, automatic conflict resolution, or model action accuracy. A future retrieval improvement needs these tests plus ordinary search regressions.

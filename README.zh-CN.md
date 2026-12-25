@@ -105,7 +105,7 @@ python3 scripts/memory_layer.py maintain --active Research
 python3 scripts/memory_layer.py maintain --active Research --apply
 ```
 
-温度由当前兴趣、有效使用、时间与来源价值影响；保留钉住资料和独有证据，归档只是检索降权或可逆状态调整。真实时态事实有日期、范围、证据ID，旧版本仍可查。完整字段和用法见 [证据与生命周期](references/evidence-lifecycle.md)。
+温度由当前兴趣、有效使用、时间与来源价值影响；保留钉住资料和独有证据，归档只是检索降权或可逆状态调整。真实时态事实有日期、范围、证据ID，旧版本仍可查。完整字段和用法见 [证据与生命周期](references/evidence-lifecycle.md)。检索到旧事实时，还须独立核对同范围的当前有效事实，避免跨设备晚导入的旧记录覆盖真实进度；[时态检索验收](references/evidence-lifecycle.md#updated-facts-retrieval-is-not-decision-correctness)。
 
 ## 晚报与周报不是一回事
 
@@ -140,3 +140,7 @@ python3 -m unittest discover -s tests -v
 ## 从讨论中沉淀知识
 
 将值得保留的讨论问题、已核实事实、推断、假设及开放问题分开记录。默认讨论草稿不参与普通检索；只有用户实际确认当前版本才能成为共识。修订/撤回保留完整版本历史，检索到的共识不等同于实验证据。详见 [讨论记忆](references/discussion.md)。
+
+## 可选：日程提醒与微信联动
+
+由用户授权真实调度后，使用同一待办账本：每日总览、每两小时提醒所有历史逾期与未来六小时日程，独立到时提醒去重。可以选择每轮必发，无事项则明确提示；完成或取消后才停止相应提醒。微信窗口或额度不足时按用户确认的私聊渠道兜底，不丢失提醒。支持 Apple Calendar 与 Atoll 专用投影及备注同步。详见 [完整工作流](references/complete-workflow.md) 和 [日程规则](references/reminders.md)。
